@@ -1,0 +1,136 @@
+# =============================================================================
+# Young's Double Slit Experiment - Lumerical FDTD Simulation
+# =============================================================================
+# Title:  Simulation of Young's Double Slit Experiment in Lumerical
+# Author: Ali Mahdizadeh
+# Student ID: 97334040
+# Course: B.Sc. Optical and Laser Engineering
+# =============================================================================
+
+clear;
+
+# ============================================
+# Simulation Parameters
+# ============================================
+
+# Wavelength settings
+lambda_min = 0.4e-6;   # minimum wavelength (m)
+lambda_max = 0.7e-6;   # maximum wavelength (m)
+lambda0    = (lambda_min + lambda_max) / 2;  # center wavelength
+
+# Slit parameters
+slit_width = 0.5e-6;   # width of each slit (m)
+slit_sep   = 4e-6;     # center-to-center distance between slits (m)
+barrier_thickness = 0.2e-6;  # thickness of the barrier (m)
+
+# Simulation domain size
+sim_x = 20e-6;         # x extent of simulation region (m)
+sim_y = 10e-6;         # y extent of simulation region (m)
+
+# Barrier position (x coordinate of barrier center)
+barrier_x = 5e-6;
+
+# Monitor positions (x coordinates)
+monitor_near_x = 8e-6;    # closer monitor
+monitor_far_x  = 15e-6;   # farther monitor (screen)
+
+# ============================================
+# FDTD Simulation Region
+# ============================================
+addfdtd;
+set("dimension", 2);
+set("x min", 0);
+set("x max", sim_x);
+set("y min", -sim_y / 2);
+set("y max", sim_y / 2);
+set("z", 0);
+set("mesh accuracy", 4);
+set("x min bc", "PML");
+set("x max bc", "PML");
+set("y min bc", "PML");
+set("y max bc", "PML");
+
+# ============================================
+# Barrier (PEC - Perfect Electric Conductor)
+# ============================================
+addrect;
+set("name", "barrier");
+set("material", "PEC");
+set("x", barrier_x);
+set("x span", barrier_thickness);
+set("y", 0);
+set("y span", sim_y);
+
+# ============================================
+# Slit 1 (upper slit - etch material)
+# ============================================
+addrect;
+set("name", "slit1");
+set("material", "etch");
+set("x", barrier_x);
+set("x span", barrier_thickness);
+set("y", slit_sep / 2);
+set("y span", slit_width);
+
+# ============================================
+# Slit 2 (lower slit - etch material)
+# ============================================
+addrect;
+set("name", "slit2");
+set("material", "etch");
+set("x", barrier_x);
+set("x span", barrier_thickness);
+set("y", -slit_sep / 2);
+set("y span", slit_width);
+
+# ============================================
+# TFSF Source (Total-Field Scattered-Field)
+# ============================================
+addtfsf;
+set("name", "source");
+set("injection axis", "x-axis");
+set("direction", "forward");
+set("x", 2e-6);
+set("x span", 3e-6);
+set("y", 0);
+set("y span", sim_y * 0.8);
+set("wavelength start", lambda_min);
+set("wavelength stop", lambda_max);
+
+# ============================================
+# Movie Monitor (for recording field propagation)
+# ============================================
+addmovie;
+set("name", "movie");
+set("monitor type", "2D Z-normal");
+set("x", sim_x / 2);
+set("x span", sim_x);
+set("y", 0);
+set("y span", sim_y);
+set("downsample time", 1);
+
+# ============================================
+# Frequency Domain Field Profile Monitor 1 (Near)
+# ============================================
+addprofile;
+set("name", "monitor_near");
+set("monitor type", "2D Z-normal");
+set("x", monitor_near_x);
+set("y", 0);
+set("y span", sim_y);
+set("override span from source", 0);
+set("wavelength start", lambda_min);
+set("wavelength stop", lambda_max);
+
+# ============================================
+# Frequency Domain Field Profile Monitor 2 (Far - Screen)
+# ============================================
+addprofile;
+set("name", "monitor_far");
+set("monitor type", "2D Z-normal");
+set("x", monitor_far_x);
+set("y", 0);
+set("y span", sim_y);
+set("override span from source", 0);
+set("wavelength start", lambda_min);
+set("wavelength stop", lambda_max);

@@ -1,0 +1,123 @@
+# =============================================================================
+# Parametric Sweep Script for Young's Double Slit Experiment
+# =============================================================================
+# This script performs parametric sweeps over wavelength, slit separation,
+# and slit width, similar to the analysis in the project report.
+# =============================================================================
+
+# ============================================
+# Sweep 1: Vary Wavelength (lambda)
+# ============================================
+# Fixed parameters
+slit_width_sweep = 0.5e-6;
+slit_sep_sweep   = 4e-6;
+
+lambda_values = [0.4e-6, 0.7e-6, 0.8e-6, 1.0e-6, 1.5e-6];
+
+for (i = 1:length(lambda_values)) {
+    lambda_min = lambda_values(i);
+    lambda_max = lambda_values(i);
+
+    # Load and modify the base simulation
+    load("youngs_double_slit.fsp");
+
+    # Update wavelength
+    select("source");
+    set("wavelength start", lambda_min);
+    set("wavelength stop", lambda_max);
+
+    # Run simulation
+    run;
+
+    # Extract field data from far monitor
+    select("monitor_far");
+    E_field = getresult("monitor_far", "E");
+
+    # Save results
+    filename = "results_lambda_" + num2str(lambda_values(i) * 1e6) + "um.mat";
+    save(filename);
+}
+
+# ============================================
+# Sweep 2: Vary Slit Separation (d)
+# ============================================
+# Fixed parameters
+lambda_min_fixed = 0.5e-6;
+lambda_max_fixed = 0.5e-6;
+slit_width_fixed = 1e-6;
+
+d_values = [0.5e-6, 0.75e-6, 1.0e-6, 1.25e-6, 1.5e-6];
+
+for (i = 1:length(d_values)) {
+    slit_sep = d_values(i);
+
+    load("youngs_double_slit.fsp");
+
+    # Update slit separation
+    select("slit1");
+    set("y", slit_sep / 2);
+    select("slit2");
+    set("y", -slit_sep / 2);
+
+    # Update wavelength
+    select("source");
+    set("wavelength start", lambda_min_fixed);
+    set("wavelength stop", lambda_max_fixed);
+
+    # Update slit width
+    select("slit1");
+    set("y span", slit_width_fixed);
+    select("slit2");
+    set("y span", slit_width_fixed);
+
+    run;
+
+    select("monitor_far");
+    E_field = getresult("monitor_far", "E");
+
+    filename = "results_d_" + num2str(d_values(i) * 1e6) + "um.mat";
+    save(filename);
+}
+
+# ============================================
+# Sweep 3: Vary Slit Width
+# ============================================
+# Fixed parameters
+lambda_min_fixed = 0.5e-6;
+lambda_max_fixed = 0.5e-6;
+slit_sep_fixed   = 4e-6;
+
+width_values = [0.25e-6, 0.5e-6, 0.75e-6, 1.0e-6, 1.25e-6];
+
+for (i = 1:length(width_values)) {
+    slit_width = width_values(i);
+
+    load("youngs_double_slit.fsp");
+
+    # Update slit width
+    select("slit1");
+    set("y span", slit_width);
+    select("slit2");
+    set("y span", slit_width);
+
+    # Update slit separation
+    select("slit1");
+    set("y", slit_sep_fixed / 2);
+    select("slit2");
+    set("y", -slit_sep_fixed / 2);
+
+    # Update wavelength
+    select("source");
+    set("wavelength start", lambda_min_fixed);
+    set("wavelength stop", lambda_max_fixed);
+
+    run;
+
+    select("monitor_far");
+    E_field = getresult("monitor_far", "E");
+
+    filename = "results_width_" + num2str(width_values(i) * 1e6) + "um.mat";
+    save(filename);
+}
+
+?("Parametric sweeps completed.");
